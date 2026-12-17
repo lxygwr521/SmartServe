@@ -1,4 +1,4 @@
-# EchoMind 智能客服系统 — Docker Compose 服务编排
+# SmartServe 智能客服系统 — Docker Compose 服务编排
 # 三级记忆架构：Redis（工作记忆）+ ChromaDB（情景记忆 + 用户画像）
 
 services:
@@ -67,7 +67,7 @@ services:
       retries: 3
       start_period: 10s
 
-  # ── EchoMind 主应用 ─────────────────────────────────────────────────────────
+  # ── SmartServe 主应用 ─────────────────────────────────────────────────────────
   echomind:
     build:
       context: .
@@ -83,9 +83,11 @@ services:
       - REDIS_URL=redis://:${REDIS_PASSWORD:-echomind123}@redis:6379/0
       - CHROMA_PERSIST_DIRECTORY=/app/data/chroma
       - EVAL_BASELINE_PATH=/app/data/eval/baseline.json
+      - ECHOMIND_SKILLS_DIR=/app/skills
     volumes:
       - ./data/chroma:/app/data/chroma
       - ./data/eval:/app/data/eval
+      - ./skills:/app/skills
       - ./logs:/app/logs
     depends_on:
       redis:

@@ -23,6 +23,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 from anthropic import AsyncAnthropic
 
+from core.llm_utils import extract_response_text
+
 logger = logging.getLogger(__name__)
 
 
@@ -269,7 +271,7 @@ class MCPToolManager:
                 model=self._model, max_tokens=256, temperature=0.3,
                 messages=[{"role": "user", "content": prompt}],
             )
-            raw = resp.content[0].text
+            raw = extract_response_text(resp)
             s, e = raw.find("["), raw.rfind("]") + 1
             queries = json.loads(raw[s:e])
             # 原始查询也保留，去重
@@ -348,7 +350,7 @@ class MCPToolManager:
                 model=self._model, max_tokens=256, temperature=0.0,
                 messages=[{"role": "user", "content": prompt}],
             )
-            raw = resp.content[0].text
+            raw = extract_response_text(resp)
             s, e = raw.find("["), raw.rfind("]") + 1
             order: List[int] = json.loads(raw[s:e])
             reranked = [items[i] for i in order if 0 <= i < len(items)]
